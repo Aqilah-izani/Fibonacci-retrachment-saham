@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spontan | Analisis Fibonacci Retracement</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Spontan | Optimasi Portofolio Saham</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -16,113 +15,110 @@
     </div>
     <nav class="tabs" aria-label="Halaman">
       <button class="tab active" data-tab="dash">Ringkasan</button>
-      <button class="tab" data-tab="rt">Running time</button>
-      <button class="tab" data-tab="case" id="tabCaseLabel">Retracement saham</button>
+      <button class="tab" data-tab="case">Portofolio</button>
+      <button class="tab" data-tab="bench">Benchmark</button>
       <button class="tab" data-tab="teori">Teori</button>
-      <button class="tab" data-tab="tim">Tim</button>
     </nav>
-    <span class="kelas">Buy On Rumors, Sell On News</span>
+    <span class="kelas">Semester Ganjil 2026/2027, Topik 210</span>
   </header>
 
   <div class="rail">
-    <button popovertarget="panel" title="Pengaturan analisis" aria-label="Pengaturan analisis"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-    <button id="btnPdf" title="Ekspor laporan PDF" aria-label="Ekspor laporan PDF"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 14h7M9 17h7"/></svg></button>
-    <button id="btnCsv" title="Ekspor CSV" aria-label="Ekspor CSV"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+    <button popovertarget="panel" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg></button>
+    <button id="btnPdf" title="Cetak atau simpan PDF" aria-label="Cetak atau simpan PDF"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 14h7M9 17h7"/></svg></button>
+    <button id="btnCsv" title="Ekspor running_time.csv" aria-label="Ekspor running_time.csv"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
   </div>
 
   <aside id="panel" popover>
-    <div class="between"><h2>Pengaturan analisis</h2><button class="ghost" popovertarget="panel" popovertargetaction="hide">Tutup</button></div>
-    <div class="lbl">Data saham (.csv)</div>
-    <label class="drop" for="upload"><span><b id="uploadName">Klik untuk unggah CSV</b><br><small id="uploadInfo">Kolom: timestamp, high, low, close</small></span></label>
+    <div class="between"><h2>Pengaturan</h2><button class="ghost" popovertarget="panel" popovertargetaction="hide">Tutup</button></div>
+    <div class="lbl">Data saham (CSV, opsional)</div>
+    <label class="drop" for="upload"><b id="uploadName">Klik untuk unggah CSV</b><br><small>Kolom: timestamp, high, low, close</small></label>
     <input type="file" id="upload" accept=".csv" multiple hidden>
     <div class="lbl">Algoritma</div>
     <div class="seg full" id="algoSeg"><button data-algo="Iteratif">Iteratif</button><button data-algo="Rekursif">Rekursif</button><button data-algo="Keduanya" class="on">Keduanya</button></div>
-    <div class="row2">
-      <label class="lbl">Indeks rasio k (5–25)<input type="number" id="k" min="5" max="25" value="20"></label>
-      <label class="lbl" id="lblRepeat">Jumlah ulangan<input type="number" id="repeats" min="1" max="20" value="5"></label>
-    </div>
-    <div id="grpIter">
-      <div class="lbl between"><span>n maksimum iteratif</span><b id="iterVal">10.000</b></div>
-      <input type="range" id="iterSlider" min="0" max="7" step="1" value="7" aria-label="n maksimum iteratif">
-      <div class="ticks"><span>1</span><span>10</span><span>50</span><span>100</span><span>500</span><span>1rb</span><span>5rb</span><span>10rb</span></div>
-    </div>
-    <div id="grpRec">
-      <div class="lbl">Ukuran n rekursif</div>
-      <div class="chiprow" id="recChips"></div>
-      <p class="note">Rekursif naif dibatasi n ≤ 35 karena waktunya tumbuh eksponensial.</p>
-    </div>
-    <p class="note">Setelah mengubah pengaturan, tekan “Hitung dan bandingkan”.</p>
+    <label class="lbl">Varian iteratif<select id="iterVar"><option value="iter2d">DP 2D, ruang O(nW)</option><option value="iter1d">DP 1D, ruang O(W)</option></select></label>
+    <label class="lbl">Varian rekursif<select id="recVar"><option value="recnaive">Rekursif naif, O(2^n)</option><option value="recmemo">Memoization, O(nW)</option></select></label>
+    <label class="check"><input type="checkbox" id="incMemo" checked> Sertakan memoization sebagai pembanding</label>
+    <div class="row2"><label class="lbl">Saham sintetis<input type="number" id="synCount" min="0" max="25" value="0"></label>
+      <label class="lbl">Seed<input type="number" id="seed" value="42"></label></div>
   </aside>
 
   <main>
     <div class="head">
-      <div><h1>Fibonacci retracement</h1><p>Level harga saham dan perbandingan algoritma iteratif dengan rekursif</p></div>
+      <div><h1>Portofolio saham optimal</h1><p>Pemilihan saham dengan 0/1 Knapsack, iteratif dan rekursif</p></div>
       <div class="controls">
-        <label>Emiten<select id="stock"></select></label>
-        <label>Dari<input type="date" id="from"></label>
-        <label>Sampai<input type="date" id="to"></label>
-        <button id="btnRun" class="primary">Hitung dan bandingkan</button>
+        <label>Periode awal<input type="date" id="from"></label>
+        <label>Periode akhir<input type="date" id="to"></label>
+        <label>Batas risiko (W)<input type="number" id="capW" min="1" value="100"></label>
+        <button id="btnCase" class="primary">Hitung portofolio</button>
       </div>
     </div>
-    <div id="progress" class="note" role="status"></div>
     <div id="msg" role="alert" hidden></div>
 
     <section id="tab-dash">
       <div id="metrics" class="cards5"></div>
-      <div class="card"><h3 id="ttlPrice">Grafik harga dan level retracement</h3><div class="chartbox tall"><canvas id="priceChart"></canvas></div></div>
-      <div class="card"><h3 id="ttlTable">Tabel Fibonacci retracement</h3><div id="levelTable" class="tablewrap"></div><div id="validation"></div><p id="caseNote" class="note"></p></div>
-      <div class="card">
-        <div class="between"><h3>Running time: iteratif dan rekursif naif</h3>
+      <div class="grid2">
+        <div class="card"><h3>Saham terpilih</h3><div id="selTable" class="tablewrap"></div><div id="validation"></div><p id="caseNote" class="note"></p></div>
+        <div class="card"><h3>Risiko dan return kandidat</h3><div class="chartbox"><canvas id="riskChart"></canvas></div></div>
+      </div>
+      <div class="grid2 wide">
+        <div class="card"><h3>Komposisi risiko</h3><div class="chartbox"><canvas id="compChart"></canvas></div></div>
+        <div class="card"><div class="between"><h3>Running time</h3>
           <div class="seg" id="scaleSeg"><button data-scale="linear" class="on">Linear</button><button data-scale="logarithmic">Log</button></div></div>
-        <div class="rtgrid">
-          <div class="chartbox"><canvas id="rtChart"></canvas></div>
-          <div class="legendcol">
-            <div class="lg"><span class="dot iter"></span><div><b>Iteratif, O(n)</b><p>Stabil dan sangat cepat.</p></div></div>
-            <div class="lg"><span class="dot rec"></span><div><b>Rekursif naif, O(2ⁿ)</b><p>Melonjak tajam saat n di atas 30.</p></div></div>
-          </div>
-        </div>
+          <div class="chartbox"><canvas id="rtChart"></canvas></div></div>
       </div>
     </section>
 
-    <section id="tab-rt" hidden>
-      <div class="card"><h3>Tabel perbandingan running time</h3><div id="benchTable" class="tablewrap"></div><div id="summary" class="cards3"></div>
-        <label class="inline"><input type="checkbox" id="common" checked> Batasi sumbu x ke n ≤ 35</label></div>
+    <section id="tab-case" hidden>
+      <div class="card"><h3>Saham kandidat</h3><p class="note">Klik kode saham untuk menyertakan atau mengeluarkannya.</p><div class="chiprow" id="candChips"></div>
+        <div id="candTable" class="tablewrap"></div>
+        <p class="note">w = volatilitas tahunan (%) dibulatkan, v = ekspektasi return tahunan × 10, W = batas risiko. Risiko dianggap aditif (korelasi diabaikan). Alat belajar algoritma, bukan saran investasi.</p></div>
+      <div class="grid2"><div class="card"><div class="chartbox"><canvas id="riskChart2"></canvas></div></div>
+        <div class="card"><div class="chartbox"><canvas id="compChart2"></canvas></div></div></div>
+    </section>
+
+    <section id="tab-bench" hidden>
+      <div class="card">
+        <h3>Atur pengujian</h3>
+        <div class="lbl">Ukuran input n</div><div class="chiprow" id="nChips"></div>
+        <div class="row4"><label class="lbl">Kapasitas W<input type="number" id="benchW" min="1" value="200"></label>
+          <label class="lbl">Mode W<select id="wmode"><option value="fixed">Tetap</option><option value="prop">50% total bobot</option></select></label>
+          <label class="lbl">Ulangan<input type="number" id="repeats" min="1" max="20" value="5"></label>
+          <label class="lbl">Timeout (detik)<input type="number" id="timeout" min="1" max="300" value="20"></label></div>
+        <div class="warn" id="recWarn">Rekursif naif dibatasi n ≤ 28. Mulai n ≥ 26 bisa memakan beberapa detik, dan pengujian dapat dihentikan.</div>
+        <div class="actions"><button id="btnBench" class="primary">Jalankan benchmark</button><button id="btnStop" class="stop" disabled>Hentikan</button><span id="progress" class="note" role="status"></span></div>
+      </div>
+      <div class="card"><h3>Perbandingan running time</h3><div id="benchTable" class="tablewrap"></div><div id="summary" class="cards3"></div>
+        <label class="check"><input type="checkbox" id="common" checked> Batasi sumbu x ke n ≤ 28</label></div>
       <div class="grid2"><div class="card"><div class="chartbox"><canvas id="linChart"></canvas></div></div>
         <div class="card"><div class="chartbox"><canvas id="logChart"></canvas></div></div></div>
     </section>
 
-    <section id="tab-case" hidden>
-      <div class="card"><h3 id="ttlTable2">Tabel Fibonacci retracement</h3><div id="levelTable2" class="tablewrap"></div></div>
-      <div class="card"><div class="chartbox huge"><canvas id="priceChart2"></canvas></div></div>
-    </section>
-
     <section id="tab-teori" hidden>
       <div class="card prose">
-        <h3>Analisis dan teori kompleksitas</h3>
-        <h4>Iteratif</h4><p>T(n) = c₁ + c₂·n → <b>Θ(n)</b>, ruang Θ(1). Setiap F(i) dihitung tepat sekali dan hanya dua nilai terakhir yang disimpan.</p>
-        <h4>Rekursif naif</h4><p>T(n) = T(n−1) + T(n−2) + c. Persamaan karakteristik x² = x + 1 berakar φ = (1+√5)/2 ≈ 1,618 dan ψ ≈ −0,618, sehingga T(n) = Θ(φⁿ) ⊂ O(2ⁿ). Jumlah pemanggilan fungsi C(n) = 2F(n+1) − 1. Kedalaman rekursi n, sehingga ruang O(n).</p>
-        <h4>Sub-masalah berulang</h4><p>F(n−2) dihitung 2 kali, F(n−3) 3 kali, F(n−4) 5 kali, dan seterusnya. Hanya ada n+1 sub-masalah berbeda, tetapi dihitung ulang secara eksponensial.</p>
-        <h4>Kasus terbaik, terburuk, rata-rata</h4><p>Keduanya deterministik: waktu hanya bergantung pada n, bukan pada data harga. Tidak ada beda kasus untuk n yang sama.</p>
-        <h4>Catatan model biaya</h4><p>F(n) bernilai sekitar 0,694n bit, sehingga pada model biaya bit, iteratif menjadi O(n²). Itu sebabnya kemiringan log-log iteratif bisa sedikit di atas 1 untuk n besar.</p>
-        <h4>Perbaikan</h4><p>Memoization menjadikan rekursif Θ(n) dengan ruang O(n). Fast doubling mencapai O(log n) operasi aritmetika.</p>
-        <h4>Ringkasan empiris</h4><div id="empirical" class="cards3"></div>
+        <h3>Teori &amp; Analisis Kompleksitas 0/1 Knapsack</h3>
+          <h4>Model</h4>
+          <p>Maksimalkan Σ v<sub>i</sub>x<sub>i</sub> dengan syarat Σ w<sub>i</sub>x<sub>i</sub> ≤ W, x<sub>i</sub> ∈ {0,1}. Dengan K(i,c) = nilai optimal memakai i saham pertama dan kapasitas c: K(i,c) = K(i−1,c) bila w<sub>i</sub> &gt; c, selain itu max( K(i−1,c), v<sub>i</sub> + K(i−1,c−w<sub>i</sub>) ), dan K(0,c) = K(i,0) = 0.</p>
+          <h4>Iteratif bottom-up</h4>
+          <p>T(n,W) = Σ<sub>i=1..n</sub> Σ<sub>c=0..W</sub> c₁ = c₁·n·(W+1) ∈ <b>Θ(nW)</b>. Ruang tabel 2D Θ(nW); dengan satu baris (c dari W turun ke w<sub>i</sub>) ruang menjadi Θ(W). Pelacakan item pada versi 1D dilakukan dengan menghitung ulang baris prefiks sehingga waktu menjadi O(n²W) dengan ruang tetap O(W). Θ(nW) bersifat <b>pseudo-polinomial</b>: polinomial terhadap nilai W, tetapi eksponensial terhadap panjang bit W (log W).</p>
+          <h4>Rekursif naif</h4>
+          <p>Setiap pemanggilan bercabang dua (lewati atau ambil saham ke-i): T(n) = 2T(n−1) + c ∈ <b>Θ(2ⁿ)</b> pada kasus terburuk. Pemangkasan c ≤ 0 mempercepat sebagian kasus, tetapi batas atas tetap O(2ⁿ). Ruang tumpukan O(n).</p>
+          <h4>Sub-masalah yang tumpang tindih</h4>
+          <p>Keadaan berbeda hanya (i,c) dengan 0 ≤ i ≤ n dan 0 ≤ c ≤ W, yaitu (n+1)(W+1) keadaan, sedangkan rekursi naif memanggil hingga 2ⁿ kali: keadaan yang sama dihitung berulang. <b>Top-Down Memoization</b> menyimpan hasil tiap keadaan sehingga waktu turun menjadi Θ(nW) dengan ruang Θ(nW) dan kedalaman rekursi n.</p>
+          <h4>Kapan masing-masing layak?</h4>
+          <p>Rekursif naif hanya layak untuk n kecil (sekitar ≤ 25). DP layak selama nW cukup kecil untuk memori dan waktu; bila W sangat besar (misalnya dalam satuan rupiah penuh) tabel DP tidak praktis, sehingga W perlu didiskretisasi. Keduanya deterministik: waktu bergantung pada n dan W, bukan pada nilai v<sub>i</sub>.</p>
+          <h4>Batasan pemodelan keuangan</h4>
+          <p>Knapsack menganggap risiko saham aditif. Pada kenyataannya varians portofolio bergantung pada korelasi antar saham, dan return historis tidak menjamin return masa depan. Hasil aplikasi ini bukan rekomendasi investasi.</p>
+          <h4>Ringkasan empiris (benchmark terakhir)</h4>
+          <div id="empirical" class="cards3"></div>
       </div>
-    </section>
-
-    <section id="tab-tim" hidden>
-      <div class="grid3">
-        <div class="card member"><span class="avatar">AI</span><div><h3>Aqilah Izani</h3><p>NIM 109082530006</p></div></div>
-        <div class="card member"><span class="avatar">BA</span><div><h3>Brilian Adinata Saputra</h3><p>NIM 109082500011</p></div></div>
-        <div class="card member"><span class="avatar">RA</span><div><h3>Rachma Agustina Yassin</h3><p>NIM 109082500046</p></div></div>
-      </div>
-      <div class="card prose"><h3>Informasi tugas</h3><p>Mata kuliah Analisis Kompleksitas Algoritma, Semester 3<br>Kelas IF-13-03, Kelompok Spontan<br>Topik 210: Fibonacci Retracement pada Beberapa Saham</p></div>
     </section>
   </main>
 
-  <footer>Dibuat oleh Kelompok Spontan</footer>
+  <footer>Dibuat oleh Aqila Izani (109082530006), Brilian Adinata Saputra (109082500011) &amp; Rachma Agustina Yassin (109082500046)</footer>
 
   <script src="lib/chart.umd.js"></script>
   <script src="data/stocks.js"></script>
+  <script src="algo.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
